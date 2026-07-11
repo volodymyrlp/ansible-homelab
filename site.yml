@@ -1,0 +1,28 @@
+- name: Base configuration for homelab hosts
+  hosts: homelab
+  become: true
+  tasks:
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Install base packages
+      ansible.builtin.apt:
+        name:
+          - vim
+          - curl
+          - htop
+          - git
+          - qemu-guest-agent
+        state: present
+
+    - name: Set timezone to Kyiv
+      community.general.timezone:
+        name: Europe/Kyiv
+
+    - name: Enable and start qemu-guest-agent
+      ansible.builtin.systemd:
+        name: qemu-guest-agent
+        enabled: true
+        state: started

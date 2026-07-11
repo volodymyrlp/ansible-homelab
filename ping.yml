@@ -1,0 +1,10 @@
+- name: Check connection to homelab hosts
+  hosts: homelab
+  gather_facts: false
+  tasks:
+    - name: Ping
+      ansible.builtin.ping:
+
+    - name: Show basic info
+      ansible.builtin.debug:
+        msg: "{{ ansible_host }} answered"
