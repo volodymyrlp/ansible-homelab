@@ -1,8 +1,13 @@
-[homelab]
-ubuntu-test ansible_host=10.10.10.10
+[k3s]
+k3s-1 ansible_host=10.10.10.11
+k3s-2 ansible_host=10.10.10.12
 
-[homelab:vars]
+[homelab:children]
+k3s
+
+[all:vars]
 ansible_user=youruser
 ansible_ssh_private_key_file=~/.ssh/id_ed25519
 ansible_ssh_common_args=-o ProxyJump=root@YOUR_PROXMOX_IP
 ansible_python_interpreter=/usr/bin/python3
+tls_san=YOUR_PROXMOX_IP
