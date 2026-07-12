@@ -1,0 +1,24 @@
+- name: Reserve resources for system/kubelet and add eviction thresholds on k3s nodes
+  hosts: k3s
+  become: true
+  tasks:
+    - name: Ensure k3s config drop-in dir exists
+      ansible.builtin.file:
+        path: /etc/rancher/k3s/config.yaml.d
+        state: directory
+        mode: "0755"
+
+    - name: Write kubelet reservation + eviction drop-in
+      ansible.builtin.copy:
+        dest: /etc/rancher/k3s/config.yaml.d/kubelet-reserve.yaml
+        mode: "0644"
+        content: |
+          kubelet-arg:
+            - "system-reserved=cpu=100m,memory=128Mi"
+            - "kube-reserved=cpu=100m,memory=128Mi"
+            - "eviction-hard=memory.available<150Mi,nodefs.available<10%"
+      notify: restart k3s
+
+  handlers:
+    - name: restart k3s
+      ansible.builtin.shell: "systemctl restart k3s 2>/dev/null || systemctl restart k3s-agent"
