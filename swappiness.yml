@@ -1,0 +1,11 @@
+- name: Reduce swappiness on k3s nodes
+  hosts: k3s
+  become: true
+  tasks:
+    - name: Set vm.swappiness to 10
+      ansible.posix.sysctl:
+        name: vm.swappiness
+        value: "10"
+        state: present
+        sysctl_set: true
+        reload: true
